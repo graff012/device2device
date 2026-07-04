@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2022", // Compile to modern Javascript
-    "module": "ES2022", // use ES module syntax (import/export)
-    "moduleResolution": "node", // how typescript finds modules (standard nodejs algorithm)
+    "module": "Node16", // use ES module syntax (import/export)
+    "moduleResolution": "node16", // how typescript finds modules (standard nodejs algorithm)
     "outDir": "dist", // compiled js files goes there
     "rootDir": "src", // source .ts files are here
     "strict": true, // enables all strict type checks, non-negotiable, finds bugs early 
@@ -11,7 +11,6 @@
     "forceConsistentCasingInFileNames": true, // catch wrong casing in imports
     "resolveJsonModule": true, // allows importing json files
     "declaration": true, // generates .d.ts type declaration files
-    "ignoreDeprecations": "6.0"
   },
   "include": [
     "src"
