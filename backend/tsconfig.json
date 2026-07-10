@@ -10,7 +10,7 @@
     "skipLibCheck": true, // doesn't type check library code, (faster, less noise)
     "forceConsistentCasingInFileNames": true, // catch wrong casing in imports
     "resolveJsonModule": true, // allows importing json files
-    "declaration": true, // generates .d.ts type declaration files
+    "declaration": true // generates .d.ts type declaration files
   },
   "include": [
     "src"
