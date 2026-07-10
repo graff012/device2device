@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { WebSocketServer } from "ws";
 import WebSocket from "ws";
 import { createState, getState } from "./state.js";
