@@ -2,20 +2,18 @@
 
 use std::process::Command;
 use tauri::Manager;
+use tauri::path::BaseDirectory;
 
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
             // Find the backend bundle path
             let bundle_path = if cfg!(debug_assertions) {
-                // Development: relative path from src-tauri/
                 std::path::PathBuf::from("../../backend/dist/backend.bundle.js")
             } else {
-                // Production: bundled alongside the app binary
                 app.path()
-                    .resource_dir()
-                    .expect("failed to resolve resource dir")
-                    .join("backend.bundle.js")
+                    .resolve("backend.bundle.js", BaseDirectory::Resource)
+                    .expect("failed to resolve backend.bundle.js resource")
             };
 
             let node = which_node();
