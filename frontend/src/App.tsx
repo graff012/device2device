@@ -42,6 +42,7 @@ export default function App() {
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (peerFileTransfer) return;
     const file = e.target.files?.[0];
     if (file) {
       uploadFile(file);
@@ -150,6 +151,7 @@ export default function App() {
               onDragOver={(e) => { e.preventDefault(); }}
               onDrop={(e) => {
                 e.preventDefault();
+                if (peerFileTransfer) return;
                 const file = e.dataTransfer.files?.[0];
                 if (file) uploadFile(file);
               }}
@@ -238,19 +240,20 @@ export default function App() {
                   style={{ display: "none" }}
                 />
                 <button
+                  disabled={!!peerFileTransfer}
                   onClick={() => fileInputRef.current?.click()}
                   style={{
                     padding: "6px 14px",
                     borderRadius: 6,
                     border: "1px solid #333",
                     background: "transparent",
-                    color: "#888",
+                    color: peerFileTransfer ? "#444" : "#888",
                     fontSize: 13,
                     fontFamily: "monospace",
-                    cursor: "pointer",
+                    cursor: peerFileTransfer ? "not-allowed" : "pointer",
                   }}
                 >
-                  + Attach File
+                  {peerFileTransfer ? "Transfer in progress..." : "+ Attach File"}
                 </button>
               </div>
 

@@ -1,11 +1,19 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use std::process::Command;
+use std::process::{Child, Command};
+use std::sync::Mutex;
 use tauri::Manager;
 use tauri::path::BaseDirectory;
 
+struct BackendState {
+    child: Mutex<Option<Child>>,
+}
+
 fn main() {
     tauri::Builder::default()
+        .manage(BackendState {
+            child: Mutex::new(None),
+        })
         .setup(|app| {
             // Find the backend bundle path
             let bundle_path = if cfg!(debug_assertions) {
@@ -24,7 +32,8 @@ fn main() {
             {
                 Ok(child) => {
                     println!("Backend started on port 3001 (PID: {})", child.id());
-                    std::mem::forget(child); // lives until parent process exits
+                    let state = app.state::<BackendState>();
+                    *state.child.lock().unwrap() = Some(child);
                 }
                 Err(e) => {
                     eprintln!(
@@ -36,8 +45,21 @@ fn main() {
 
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app_handle, event| {
+            if let tauri::RunEvent::Exit = event {
+                let state = app_handle.state::<BackendState>();
+                let child = {
+                    let mut guard = state.child.lock().unwrap();
+                    guard.take()
+                };
+                if let Some(mut child) = child {
+                    println!("Killing backend process...");
+                    let _ = child.kill();
+                }
+            }
+        });
 }
 
 fn which_node() -> String {
