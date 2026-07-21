@@ -64,14 +64,19 @@ wss.on("connection", (socket, req) => {
 
       const existing = getConnection(deviceId);
       if (existing && existing.readyState === WebSocket.OPEN) {
-        console.log(`[server] Already connected to ${deviceName}, closing duplicate`);
-        socket.send(JSON.stringify({
-          type: "identity",
-          deviceId: state.deviceId,
-          deviceName: state.deviceName,
-        }));
-        socket.close();
-        return;
+        if (state.deviceId < deviceId) {
+          console.log(`[server] Simultaneous connection clash: keeping incoming connection from ${deviceName} and closing outgoing`);
+          disconnectFromPeer(deviceId);
+        } else {
+          console.log(`[server] Simultaneous connection clash: keeping outgoing connection and rejecting incoming from ${deviceName}`);
+          socket.send(JSON.stringify({
+            type: "identity",
+            deviceId: state.deviceId,
+            deviceName: state.deviceName,
+          }));
+          socket.close();
+          return;
+        }
       }
 
       registerInbound(deviceId, socket);

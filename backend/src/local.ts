@@ -102,6 +102,10 @@ function handleLocalCommand(msg: any) {
       break;
     }
     case "local:file-start": {
+      if (uploads.size > 0) {
+        console.log("[local] Rejecting upload: another upload is already in progress");
+        break;
+      }
       ensureUploadDir();
       const uploadId = randomUUID();
       const safeName = msg.fileName.replace(/[^a-zA-Z0-9._-]/g, "_");

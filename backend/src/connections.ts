@@ -18,6 +18,11 @@ export function connectToPeer(peer: Peer) {
 
     socket.on("open", () => {
       console.log(`[connections] Connected to ${peer.deviceName}`);
+      if (connections.has(peer.deviceId)) {
+        console.log(`[connections] Already have connection to ${peer.deviceName}, closing outgoing socket`);
+        socket.close();
+        return;
+      }
       connections.set(peer.deviceId, socket);
 
       socket.send(JSON.stringify({

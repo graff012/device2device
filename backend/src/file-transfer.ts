@@ -69,13 +69,24 @@ export function handleFileOffer(deviceId: string, data: any) {
 
   console.log(`[file-transfer] Offer from ${peerName}: ${fileName} (${fileSize} bytes)`);
 
+  // Prevent concurrent incoming transfers from the same peer to avoid chunk interleaving
+  for (const transfer of receiveTransfers.values()) {
+    if (transfer.deviceId === deviceId) {
+      console.log(`[file-transfer] Rejecting duplicate file offer for ${fileName} from ${deviceId}`);
+      return;
+    }
+  }
+
+  // Sanitize the filename to prevent directory traversal attacks
+  const safeFileName = path.basename(fileName.replace(/\\/g, "/")).replace(/\//g, "") || "downloaded_file";
+
   ensureDownloadsDir();
 
-  let destName = fileName;
+  let destName = safeFileName;
   let counter = 1;
   while (fs.existsSync(path.join(DOWNLOADS_DIR, destName))) {
-    const ext = path.extname(fileName);
-    const base = path.basename(fileName, ext);
+    const ext = path.extname(safeFileName);
+    const base = path.basename(safeFileName, ext);
     destName = `${base} (${counter})${ext}`;
     counter++;
   }
@@ -86,7 +97,7 @@ export function handleFileOffer(deviceId: string, data: any) {
   receiveTransfers.set(transferId, {
     deviceId,
     transferId,
-    fileName,
+    fileName: safeFileName,
     fileSize,
     writeStream,
     tempPath,
